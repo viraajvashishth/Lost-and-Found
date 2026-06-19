@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findify: Lost and Found Web Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Viewport Base CSS */
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #f97316;
+            --success-color: #10b981;
+            --dark-bg: #0f172a;
+            --light-bg: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            --gradient-warm: linear-gradient(135deg, #f97316 0%, #fbbf24 100%);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark-bg);
+        }
+
+        .slides-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateX(100px) rotateY(25deg);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) rotateY(0);
+            z-index: 1;
+        }
+
+        .slide.prev {
+            opacity: 0;
+            transform: translateX(-100px) rotateY(-25deg);
+            z-index: 0;
+        }
+
+        /* Slide Styles */
+        .slide-title {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100vh;
+            height: 100dvh;
+            background: var(--gradient-primary);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-title::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            bottom: -80px;
+            left: -80px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(30px); }
+        }
+
+        .slide-title-content {
+            position: relative;
+            z-index: 2;
+            animation: slideInUp 1s ease-out;
+        }
+
+        .slide-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 700;
+            margin-bottom: clamp(0.5rem, 2vh, 1rem);
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide-title .subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 300;
+            opacity: 0.95;
+            margin-bottom: clamp(1rem, 3vh, 2rem);
+        }
+
+        .slide-title .students {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 400;
+            opacity: 0.85;
+            letter-spacing: 0.5px;
+        }
+
+        .slide-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: clamp(2rem, 8vw, 5rem);
+            height: 100vh;
+            height: 100dvh;
+            background: linear-gradient(135deg, var(--light-bg) 0%, #ffffff 100%);
+            color: var(--text-primary);
+        }
+
+        .slide-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 3rem);
+            color: var(--primary-color);
+            margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+            position: relative;
+            padding-bottom: clamp(0.5rem, 2vh, 1rem);
+        }
+
+        .slide-content h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: clamp(60px, 15vw, 150px);
+            height: 4px;
+            background: var(--gradient-warm);
+            border-radius: 2px;
+        }
+
+        .slide-content ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .slide-content li {
+            font-size: clamp(0.95rem, 2vw, 1.2rem);
+            line-height: 1.8;
+            margin-bottom: clamp(0.75rem, 2vh, 1.2rem);
+            padding-left: clamp(2rem, 5vw, 3rem);
+            position: relative;
+            color: var(--text-primary);
+        }
+
+        .slide-content li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+            font-size: 1.5em;
+        }
+
+        .slide-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(2rem, 5vw, 4rem);
+            align-items: center;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 25vw, 280px), 1fr));
+            gap: clamp(1rem, 3vw, 2rem);
+            margin-top: clamp(1.5rem, 3vh, 2.5rem);
+        }
+
+        .feature-card {
+            background: white;
+            padding: clamp(1.25rem, 3vw, 1.75rem);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(37, 99, 235, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        .feature-card-icon {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            margin-bottom: clamp(0.5rem, 1vh, 0.75rem);
+        }
+
+        .feature-card-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            margin-bottom: clamp(0.5rem, 1vh, 0.75rem);
+        }
+
+        .feature-card-desc {
+            font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(clamp(140px, 22vw, 250px), 1fr));
+            gap: clamp(1rem, 3vw, 1.5rem);
+            margin-top: clamp(1.5rem, 3vh, 2.5rem);
+        }
+
+        .tech-item {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: clamp(1.5rem, 3vw, 2rem);
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+        }
+
+        .slide-dark {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%);
+            color: white;
+        }
+
+        .slide-dark h2 {
+            color: var(--accent-color);
+        }
+
+        .slide-dark h2::after {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #fbbf24 100%);
+        }
+
+        .slide-dark li {
+            color: #e2e8f0;
+        }
+
+        .feasibility-box {
+            background: white;
+            padding: clamp(1.5rem, 3vw, 2rem);
+            border-radius: 12px;
+            margin-bottom: clamp(1rem, 2.5vh, 1.5rem);
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .feasibility-box.operational {
+            border-left-color: var(--success-color);
+        }
+
+        .feasibility-box.technical {
+            border-left-color: var(--primary-color);
+        }
+
+        .feasibility-box.economic {
+            border-left-color: var(--accent-color);
+        }
+
+        .feasibility-box.schedule {
+            border-left-color: var(--secondary-color);
+        }
+
+        .feasibility-box h4 {
+            color: var(--text-primary);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .feasibility-box p {
+            color: var(--text-secondary);
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            line-height: 1.6;
+        }
+
+        .slide-title-right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: clamp(2rem, 8vw, 5rem);
+            height: 100vh;
+            height: 100dvh;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            color: white;
+        }
+
+        .slide-title-right h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 3.5rem);
+            margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+            color: white;
+        }
+
+        .slide-title-right h2::after {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .slide-title-right li {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: clamp(1rem, 3vh, 2rem);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: clamp(0.75rem, 2vw, 1.5rem);
+            z-index: 100;
+            align-items: center;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: clamp(0.5rem, 1.5vw, 0.75rem);
+        }
+
+        .dot {
+            width: clamp(8px, 1.5vw, 12px);
+            height: clamp(8px, 1.5vw, 12px);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .dot.active {
+            background: white;
+            transform: scale(1.3);
+        }
+
+        .nav-button {
+            width: clamp(40px, 8vw, 50px);
+            height: clamp(40px, 8vw, 50px);
+            border: none;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary-color);
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        .nav-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-button:active {
+            transform: scale(0.95);
+        }
+
+        .slide-counter {
+            color: white;
+            font-size: clamp(0.75rem, 2vw, 0.95rem);
+            font-weight: 600;
+            min-width: clamp(50px, 10vw, 70px);
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .active .slide-content h2,
+        .active .slide-title-right h2,
+        .active .slide-title-content h1 {
+            animation: slideInUp 0.8s ease-out;
+        }
+
+        .active .slide-content ul {
+            animation: slideInUp 1s ease-out 0.2s both;
+        }
+
+        .active .feature-grid,
+        .active .tech-stack {
+            animation: slideInUp 1s ease-out 0.3s both;
+        }
+
+        .slide-content p {
+            font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+            line-height: 1.7;
+            color: var(--text-primary);
+            margin-bottom: clamp(1rem, 2.5vh, 1.5rem);
+        }
+
+        .highlight {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .highlight-accent {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide-two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slide, .nav-button, .feature-card {
+                transition: none;
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slides-container">
+        <!-- Slide 1: Title Slide -->
+        <div class="slide active">
+            <div class="slide-title">
+                <div class="slide-title-content">
+                    <h1>Findify</h1>
+                    <p class="subtitle">Lost and Found Web Application</p>
+                    <p class="students">BCA 6th Semester Final Year Project</p>
+                    <p class="students">Government College Hoshiarpur</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Project Overview -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Project Overview</h2>
+                <p>Findify is a <span class="highlight">web-based Lost and Found Information System</span> designed for college environments.</p>
+                <ul>
+                    <li>Enables users to report lost items and post found items</li>
+                    <li>Facilitates interaction between finders and owners</li>
+                    <li>Reduces manual effort in managing lost belongings</li>
+                    <li>Provides centralized digital record management</li>
+                    <li>Improves accessibility and communication</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: Problem Definition -->
+        <div class="slide">
+            <div class="slide-title-right">
+                <h2>The Problem</h2>
+                <ul>
+                    <li>Manual systems lead to data inconsistency</li>
+                    <li>Difficult to track and retrieve item information</li>
+                    <li>Lack of proper communication between finders and owners</li>
+                    <li>Time-consuming search processes</li>
+                    <li>Limited reach beyond physical location</li>
+                    <li>No centralized data storage</li>
+                    <li>Poor security and record management</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: Key Features -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Key Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-card-icon">🌐</div>
+                        <div class="feature-card-title">Web-Based Access</div>
+                        <div class="feature-card-desc">Access from anywhere, anytime</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-icon">📱</div>
+                        <div class="feature-card-title">Item Posting</div>
+                        <div class="feature-card-desc">Post lost/found items easily</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-icon">🔍</div>
+                        <div class="feature-card-title">Search & Filter</div>
+                        <div class="feature-card-desc">Find items by category</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-icon">💬</div>
+                        <div class="feature-card-title">User Interaction</div>
+                        <div class="feature-card-desc">Direct communication for recovery</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-icon">📊</div>
+                        <div class="feature-card-title">Admin Panel</div>
+                        <div class="feature-card-desc">Manage users and listings</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Project Objectives -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Project Objectives</h2>
+                <ul>
+                    <li>Easy maintenance and data accessibility</li>
+                    <li>Single interface supporting multiple users</li>
+                    <li>Category-based filtering for better search experience</li>
+                    <li>Enable direct user interaction for item recovery</li>
+                    <li>Minimize manual work and paperwork</li>
+                    <li>Centralize all lost and found records</li>
+                    <li>Improve efficiency and institutional productivity</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 6: Technology Stack -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Technology Stack</h2>
+                <div class="tech-stack">
+                    <div class="tech-item">HTML 5</div>
+                    <div class="tech-item">CSS 3</div>
+                    <div class="tech-item">PHP</div>
+                    <div class="tech-item">MySQL</div>
+                    <div class="tech-item">JavaScript</div>
+                    <div class="tech-item">Bootstrap</div>
+                </div>
+                <p style="margin-top: clamp(2rem, 5vh, 3rem); font-size: clamp(0.95rem, 2vw, 1.1rem);">
+                    <span class="highlight">Frontend:</span> HTML5, CSS3, JavaScript for responsive and interactive user interface<br>
+                    <span class="highlight">Backend:</span> PHP for server-side processing and business logic<br>
+                    <span class="highlight">Database:</span> MySQL for reliable data storage and management
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Hardware & Software Requirements -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>System Requirements</h2>
+                <p style="margin-top: clamp(1.5rem, 3vh, 2rem); color: var(--text-secondary); font-weight: 600;">Hardware Requirements:</p>
+                <ul>
+                    <li>Windows 7 or above versions</li>
+                    <li>Minimum RAM: 2 GB</li>
+                    <li>Standard Input/Output devices (Keyboard, Mouse, Monitor)</li>
+                </ul>
+                <p style="margin-top: clamp(1.5rem, 3vh, 2rem); color: var(--text-secondary); font-weight: 600;">Software Requirements:</p>
+                <ul>
+                    <li>Web Browser (Chrome, Firefox, Safari)</li>
+                    <li>Web Server (Apache/Nginx)</li>
+                    <li>PHP 7.4+</li>
+                    <li>MySQL 5.7+</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: Feasibility Study - Part 1 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Feasibility Analysis</h2>
+                <div class="feasibility-box operational">
+                    <h4>✓ Operational Feasibility</h4>
+                    <p>The system is user-friendly and doesn't require advanced technical knowledge. It reduces manual workload, improves information accessibility, and enhances communication between users.</p>
+                </div>
+                <div class="feasibility-box technical">
+                    <h4>✓ Technical Feasibility</h4>
+                    <p>Using widely available open-source technologies (PHP, MySQL, HTML). No advanced hardware required. System can run on standard computers and be hosted on local servers using XAMPP.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Feasibility Study - Part 2 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Feasibility Analysis (Continued)</h2>
+                <div class="feasibility-box economic">
+                    <h4>✓ Economic Feasibility</h4>
+                    <p>Developed using open-source technologies with no licensing costs. Minimal development expenses with significant benefits. Clear cost-benefit analysis justifies implementation.</p>
+                </div>
+                <div class="feasibility-box schedule">
+                    <h4>✓ Schedule Feasibility</h4>
+                    <p>Moderate complexity project with familiar technologies. Can be completed within allocated academic timeline through phased development, testing, and deployment.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: HTML - Overview -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>HTML (HyperText Markup Language)</h2>
+                <p>The standard language for designing and organizing content on the web, forming the basic structure of web pages.</p>
+                <ul>
+                    <li><span class="highlight">Purpose:</span> Defines structure and layout of webpage content</li>
+                    <li><span class="highlight">Features:</span> Uses tags, attributes, forms, multimedia, and accessibility features</li>
+                    <li><span class="highlight">Role:</span> Creates the skeleton of all web pages</li>
+                    <li><span class="highlight">Integration:</span> Works with CSS for styling and JavaScript for interactivity</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 11: SQL & PHP -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>SQL & PHP</h2>
+                <div class="slide-two-col">
+                    <div>
+                        <h3 style="color: var(--primary-color); margin-bottom: 1rem;">SQL (Structured Query Language)</h3>
+                        <ul>
+                            <li>Manages and retrieves data from relational databases</li>
+                            <li>Commands: SELECT, INSERT, UPDATE, DELETE</li>
+                            <li>Supports relationships between tables</li>
+                            <li>Ensures data integrity with constraints</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 style="color: var(--secondary-color); margin-bottom: 1rem;">PHP (Hypertext Preprocessor)</h3>
+                        <ul>
+                            <li>Server-side scripting language</li>
+                            <li>Simple and familiar syntax</li>
+                            <li>Loosely typed language</li>
+                            <li>Open-source and flexible</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: System Design -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>System Design & Architecture</h2>
+                <ul>
+                    <li><span class="highlight">Modular Structure:</span> Divided into components (User Management, Item Management, Database)</li>
+                    <li><span class="highlight">Data Validation:</span> Front-end and back-end validation for data integrity</li>
+                    <li><span class="highlight">Output Design:</span> Clear and organized layouts for easy navigation</li>
+                    <li><span class="highlight">User Interface:</span> Simple, intuitive interface for single/multiple users</li>
+                    <li><span class="highlight">Database Design:</span> Entity-Relationship Diagram (ERD) with normalized tables</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 13: Database Structure -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Database Structure</h2>
+                <p><span class="highlight-accent">Core Tables:</span></p>
+                <ul>
+                    <li><span class="highlight">Users Table:</span> Stores user credentials and profiles (Admin, Regular Users)</li>
+                    <li><span class="highlight">Category List:</span> Item categories (Mobile Phones, Keys, Watches, etc.)</li>
+                    <li><span class="highlight">Item List:</span> Lost/Found items with descriptions and images</li>
+                    <li><span class="highlight">Inquiry List:</span> User inquiries and support messages</li>
+                    <li><span class="highlight">System Info:</span> Configuration and metadata</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 14: Testing Strategy -->
+        <div class="slide">
+            <div class="slide-dark">
+                <h2>Software Testing</h2>
+                <ul>
+                    <li><span class="highlight-accent">Unit Testing:</span> Individual components and modules</li>
+                    <li><span class="highlight-accent">Integration Testing:</span> Combined modules and functionality</li>
+                    <li><span class="highlight-accent">Functional Testing:</span> Verify system meets requirements</li>
+                    <li><span class="highlight-accent">System Testing:</span> Complete system as per requirements</li>
+                    <li><span class="highlight-accent">Regression Testing:</span> Test after modifications</li>
+                    <li><span class="highlight-accent">Acceptance Testing:</span> User acceptance criteria</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 15: Application Screenshots -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Application Interface</h2>
+                <ul>
+                    <li><span class="highlight">Home Page:</span> Navigation hub with all options (Lost/Found, Post Item, About, Contact)</li>
+                    <li><span class="highlight">Lost & Found Listing:</span> Structured layout with item descriptions, categories, and details</li>
+                    <li><span class="highlight">Post Item Form:</span> User-friendly form for submitting lost/found items with images</li>
+                    <li><span class="highlight">About Page:</span> Overview of Findify's purpose, vision, and team</li>
+                    <li><span class="highlight">Contact Us:</span> Support and feedback communication channel</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 16: Benefits & Impact -->
+        <div class="slide">
+            <div class="slide-title-right">
+                <h2>Project Benefits</h2>
+                <ul>
+                    <li>Significantly reduces manual workload and paperwork</li>
+                    <li>Improves efficiency in managing lost and found items</li>
+                    <li>Enables faster information retrieval</li>
+                    <li>Enhances user satisfaction and engagement</li>
+                    <li>Provides better data security and management</li>
+                    <li>Centralizes all records in digital format</li>
+                    <li>Scales to other institutions easily</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 17: Conclusion -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Conclusion</h2>
+                <p style="margin-bottom: clamp(1.5rem, 3vh, 2rem);">Findify successfully addresses the challenges of manual lost and found management through a comprehensive digital solution.</p>
+                <ul>
+                    <li>Combines modern web technologies with user-centric design</li>
+                    <li>Proven feasibility across operational, technical, economic, and schedule dimensions</li>
+                    <li>Ready for deployment and immediate use in college environment</li>
+                    <li>Potential for future enhancements and feature expansion</li>
+                    <li>Demonstrating practical application of software engineering principles</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 18: Thank You -->
+        <div class="slide">
+            <div class="slide-title">
+                <div class="slide-title-content">
+                    <h1>Thank You</h1>
+                    <p class="subtitle">Viraaj Vashishth (23050204) & Gagan (23050169)</p>
+                    <p class="students">Project Guide: Prof. Navneet Singh</p>
+                    <p class="students">Department of Computer Applications</p>
+                    <p class="students">Government College Hoshiarpur</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="nav-controls">
+        <button class="nav-button" onclick="previousSlide()" aria-label="Previous slide">❮</button>
+        <div class="nav-dots" id="dotsContainer"></div>
+        <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">18</span></span>
+        <button class="nav-button" onclick="nextSlide()" aria-label="Next slide">❯</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        // Initialize dots
+        const dotsContainer = document.getElementById('dotsContainer');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            if (i === 0) dot.classList.add('active');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function showSlide(n) {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index < n) {
+                    slide.classList.add('prev');
+                } else if (index === n) {
+                    slide.classList.add('active');
+                }
+            });
+
+            // Update dots
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === n);
+            });
+
+            // Update counter
+            document.getElementById('currentSlide').textContent = n + 1;
+        }
+
+        function nextSlide() {
+            currentSlideIndex = (currentSlideIndex + 1) % totalSlides;
+            showSlide(currentSlideIndex);
+        }
+
+        function previousSlide() {
+            currentSlideIndex = (currentSlideIndex - 1 + totalSlides) % totalSlides;
+            showSlide(currentSlideIndex);
+        }
+
+        function goToSlide(n) {
+            currentSlideIndex = n;
+            showSlide(currentSlideIndex);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+            if (e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            }
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            if (touchStartX - touchEndX > 50) nextSlide();
+            if (touchEndX - touchStartX > 50) previousSlide();
+        });
+    </script>
+</body>
+</html>
